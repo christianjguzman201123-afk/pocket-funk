@@ -1,5 +1,5 @@
 // Built-in songs. Add one here, or call PF.addSong() from your own script.
-PF.addSong({ id: 'cold-wash', title: 'Cold Wash', foe: 'washer', foeName: 'Big Rinse', color: '#2fc6e6', bpm: 112, speed: 1.35, root: 57, intro: 2, prog: [0, 5, 2, 6],
+PF.addSong({ id: 'warm-up', title: 'Warm Up', foe: 'amp', foeName: 'Amp', color: '#2f9bff', bpm: 112, speed: 1.35, root: 57, intro: 2, prog: [0, 5, 2, 6],
   kick: 'x.......x.x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', bass: '0..0..0.4...2...', stab: '....x.....x.....', arp: '',
   parts: [
     ['o', '0...2...4...2...', '4...2...0-------'], ['p', '0...2...4...2...', '4...2...0-------'],
@@ -8,7 +8,7 @@ PF.addSong({ id: 'cold-wash', title: 'Cold Wash', foe: 'washer', foeName: 'Big R
     ['o', '7...7...5.4.2...', '4.2.0.2.0-------'], ['p', '7...7...5.4.2...', '4.2.0.2.0-------'],
     ['o', '0.2.4...0.2.4...', '5...4...7-------'], ['p', '0.2.4...0.2.4...', '5...4...7-------'],
     ['b', '7...5...4.4.2...', '4...2...0-------'], ['b', '0.2.4.5.7...4...', '2...4...0-------'] ] });
-PF.addSong({ id: 'tumble', title: 'Tumble Dry', foe: 'dryer', foeName: 'Hot Lint', color: '#ff8a3c', bpm: 138, speed: 1.6, root: 52, intro: 2, prog: [0, 0, 5, 6],
+PF.addSong({ id: 'neon-nights', title: 'Neon Nights', foe: 'nova', foeName: 'Nova', color: '#ff4fa3', bpm: 138, speed: 1.6, root: 52, intro: 2, prog: [0, 0, 5, 6],
   kick: 'x..x..x...x.....', snare: '....x.......x..x', hat: '..x...x...x...x.', bass: '0..0..0.0..0..4.', stab: 'x..x............', arp: '0.4.7.4.',
   parts: [
     ['o', '0..0..2...4.2...', '0..0..5---4-2---'], ['p', '0..0..2...4.2...', '0..0..5---4-2---'],
@@ -18,7 +18,7 @@ PF.addSong({ id: 'tumble', title: 'Tumble Dry', foe: 'dryer', foeName: 'Hot Lint
     ['o', '0..2..4.0..2..4.', '7..5..4.2-------'], ['p', '0..2..4.0..2..4.', '7..5..4.2-------'],
     ['o', '4.5.7.5.4.2.0...', '2..4..5.7-------'], ['p', '4.5.7.5.4.2.0...', '2..4..5.7-------'],
     ['b', '7..5..4...2.4...', '5..4..2...0-----'], ['b', '7.7.5.7.4.4.2.4.', '0..2..4.0-------'] ] });
-PF.addSong({ id: 'full-steam', title: 'Full Steam', foe: 'iron', foeName: 'Sir Press', color: '#b99cff', bpm: 164, speed: 1.85, root: 50, intro: 4, prog: [0, 6, 5, 4],
+PF.addSong({ id: 'last-stand', title: 'Last Stand', foe: 'grim', foeName: 'Grim', color: '#e23b4e', bpm: 164, speed: 1.85, root: 50, intro: 4, prog: [0, 6, 5, 4],
   kick: 'x...x...x...x...', snare: '....x.......x...', hat: 'x.xxx.xxx.xxx.xx', bass: '0.00.00.0.00.04.', stab: 'x.....x.....x...', arp: '0247',
   parts: [
     ['o', '0.0.2.0.4.4.2...', '0.2.4.5.7.5.4...'], ['p', '0.0.2.0.4.4.2...', '0.2.4.5.7.5.4...'],

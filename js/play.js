@@ -1,6 +1,6 @@
 // Gameplay: timing, judging, holds, health, and the note field.
 {
-const JUDGE = [['Fresh!', 45, 350, 1, 2.4], ['Clean', 90, 200, .75, 1.2], ['Damp', 135, 100, .4, 0], ['Soggy', 166, 50, .1, -2]];
+const JUDGE = [['Sick!', 45, 350, 1, 2.4], ['Good', 90, 200, .75, 1.2], ['Bad', 135, 100, .4, 0], ['Awful', 166, 50, .1, -2]];
 const JC = ['#5fdc8c', '#2fc6e6', '#ffd034', '#ff8a3c'], ROT = [Math.PI, Math.PI / 2, -Math.PI / 2, 0], WIN = 166;
 const art = new Map();
 const SHAPE = [[.84, 0], [.06, -.8], [-.26, -.5], [.02, -.21], [-.8, -.21], [-.8, .21], [.02, .21], [-.26, .5], [.06, .8]];
@@ -10,14 +10,15 @@ function sprite(l, kind, size, dpr) {
   const n = Math.max(8, Math.ceil(size * dpr)), key = l + kind + n; let c = art.get(key); if (c) return c;
   if (art.size > 90) art.clear(); c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), r = n / 2 * .92, col = PF.lanes[l]; g.translate(n / 2, n / 2); g.lineJoin = 'round';
   const path = k => { g.beginPath(); SHAPE.forEach(([x, y], i) => { const a = ROT[l], X = (x * Math.cos(a) - y * Math.sin(a)) * r * k, Y = (x * Math.sin(a) + y * Math.cos(a)) * r * k; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); }, line = (w, s) => { g.lineWidth = r * w; g.strokeStyle = s; g.stroke(); };
-  path(.86); line(.34, '#0b1f27');
-  if (kind === 'r') { line(.2, '#8fb0b5'); g.fillStyle = '#23434c'; g.fill(); }
+  path(.86); line(.34, '#0d0b14');
+  if (kind === 'r') { line(.2, '#a9b0d0'); g.fillStyle = '#3a3d55'; g.fill(); }
   else { line(.2, kind === 'g' ? '#fff' : shade(col, 1.35)); const q = g.createLinearGradient(0, -r, 0, r); q.addColorStop(0, kind === 'g' ? '#fff' : col); q.addColorStop(1, kind === 'g' ? col : shade(col, .82)); g.fillStyle = q; g.fill(); if (kind === 'n') { g.save(); path(.86); g.clip(); g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.ellipse(-r * .1, -r * .62, r * .95, r * .5, -.2, 0, 7); g.fill(); g.restore(); } }
   art.set(key, c); return c;
 }
 PF.noteArt = sprite;
+PF.arrow = (g, x, y, r, l) => { const a = ROT[l], C = Math.cos(a) * r, Z = Math.sin(a) * r; g.beginPath(); SHAPE.forEach(([p, q], i) => { const X = x + p * C - q * Z, Y = y + p * Z + q * C; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); };
 // Hold trail: dark edge, bright core, rounded end.
-PF.trail = (g, x, y, w, h, l) => { if (h < 1) return; const r = Math.min(w / 2, h / 2), c = PF.lanes[l]; PF.rr(g, x - w / 2, y, w, h, r); g.fillStyle = shade(c, .7); g.fill(); g.lineWidth = Math.max(1.5, w * .14); g.strokeStyle = '#0b1f27'; g.stroke(); if (h > w * .5) { PF.rr(g, x - w * .17, y + w * .16, w * .34, Math.max(1, h - w * .32), Math.min(w * .17, h / 4)); g.fillStyle = shade(c, 1.35); g.fill(); } };
+PF.trail = (g, x, y, w, h, l) => { if (h < 1) return; const r = Math.min(w / 2, h / 2), c = PF.lanes[l]; PF.rr(g, x - w / 2, y, w, h, r); g.fillStyle = shade(c, .7); g.fill(); g.lineWidth = Math.max(1.5, w * .14); g.strokeStyle = '#0d0b14'; g.stroke(); if (h > w * .5) { PF.rr(g, x - w * .17, y + w * .16, w * .34, Math.max(1, h - w * .32), Math.min(w * .17, h / 4)); g.fillStyle = shade(c, 1.35); g.fill(); } };
 
 class Play {
   constructor(song, diff, chart, stems, opt) {
@@ -79,7 +80,7 @@ class Play {
   update(dt) {
     if (this.state !== 'play') return;
     PF.audio.sync(); const t = this.t = this.pos, now = performance.now();
-    if (t < this.from) { const c = Math.floor((this.from - t) / this.beatMs); if (c !== this.cd && c < 4) { this.cd = c; PF.audio.count(c); this.word = { s: ['Go!', 'Spin', 'Rinse', 'Wash'][c], at: now }; } }
+    if (t < this.from) { const c = Math.floor((this.from - t) / this.beatMs); if (c !== this.cd && c < 4) { this.cd = c; PF.audio.count(c); this.word = { s: ['Go!', '1', '2', '3'][c], at: now }; } }
     const beat = PF.chart.beatAt(this.chart.tempo, t); this.beat = beat;
     if (Math.floor(beat) !== this.last) { this.last = Math.floor(beat); if (this.last >= 0) { PF.emit('beat', this.last); } }
     while (this.ev < this.fx.ev.length && this.fx.ev[this.ev].t <= t) { const e = this.fx.ev[this.ev++]; if (e.k === 'heal') this.hp = Math.min(100, this.hp + +e.v); if (e.k === 'sfx') PF.audio.sfx(e.v); PF.emit('event', e); }
@@ -104,7 +105,7 @@ class Play {
     const st = this.st = PF.fx.eval(this.fx, t, this.beatMs, PF.stage.auto, this.paused), SH = port ? H * .41 : H;
     PF.stage.draw(sg, W, SH, this.beat || 0, dt, st);
     if (this.clean) { g.save(); PF.stage.world(g); PF.stage.layerItems(g, 'top', st, this.beat || 0, 0); g.restore(); return; }
-    if (port) { g.fillStyle = '#08222a'; g.fillRect(0, F.y, W, F.h); }
+    if (port) { g.fillStyle = '#0d0b14'; g.fillRect(0, F.y, W, F.h); }
     const px = port ? W / 2 : W * .76, sy = down ? F.y + F.h - lw * (port ? .95 : .75) : F.y + lw * (port ? 1.15 : .75);
     // touch columns span the whole width, so thumbs never need to aim
     if (!this.pv && (PF.set.hints || port)) for (let l = 0; l < 4; l++) {
@@ -117,7 +118,7 @@ class Play {
     g.save(); g.beginPath(); g.rect(0, F.y, W, F.h); g.clip(); this.field(g, this.me, 4, px, sy, lw, down ? -1 : 1, F.h, t, now, dpr, 1, st, st.lane.p); g.restore();
     if (st.hud > .01) { g.save(); this.ha = g.globalAlpha = st.hud; this.hud(g, W, H, port, px, sy, lw, now, F, down); g.restore(); }
     const bop = Math.max(0, 1 - ((((this.beat || 0) % 1) + 1) % 1) * 2.6); g.save(); g.beginPath(); g.rect(0, 0, W, SH); g.clip(); PF.stage.world(g); PF.stage.layerItems(g, 'top', st, this.beat || 0, bop); g.restore();
-    for (const x of st.text) { const z = Math.min(W * .07, 46) * x.z, y = x.pos === 'top' ? z * 1.3 : x.pos === 'mid' ? SH * .45 : SH - z * (port ? 1.5 : 1.8); g.globalAlpha = Math.max(0, x.o); g.font = `${z}px "Titan One", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = z * .2; g.strokeStyle = '#08222a'; g.fillStyle = x.c; g.strokeText(x.s, W / 2, y, W * .94); g.fillText(x.s, W / 2, y, W * .94); g.globalAlpha = 1; }
+    for (const x of st.text) { const z = Math.min(W * .07, 46) * x.z, y = x.pos === 'top' ? z * 1.3 : x.pos === 'mid' ? SH * .45 : SH - z * (port ? 1.5 : 1.8); g.globalAlpha = Math.max(0, x.o); g.font = `${z}px "Lilita One", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = z * .2; g.strokeStyle = '#0d0b14'; g.fillStyle = x.c; g.strokeText(x.s, W / 2, y, W * .94); g.fillText(x.s, W / 2, y, W * .94); g.globalAlpha = 1; }
   }
   field(g, notes, off, cx, sy, lw, dir, fh, t, now, dpr, alpha, st, L) {
     if (L.a < .01) return; cx += L.x * lw; sy += L.y * lw; const full = lw; lw *= L.s; alpha *= L.a;
@@ -140,14 +141,14 @@ class Play {
     if (off) this.splash = this.splash.filter(p => { const a = (now - p.at) / 260; if (a >= 1) return false; g.globalAlpha = 1 - a; for (let i = 0; i < 7; i++) { const q = i * .9 + p.l, r = s * (.45 + a * .5); PF.circ(g, X(p.l) + Math.cos(q) * r, sy + Math.sin(q) * r, s * .1 * (1 - a * .5), 'rgba(255,255,255,.35)', '#fff', 2); } g.globalAlpha = 1; return true; });
   }
   hud(g, W, H, port, px, sy, lw, now, F, down) {
-    const T = (s, x, y, z, c, al = 'center', o = z * .2) => { g.font = `${z}px "Titan One", sans-serif`; g.textAlign = al; g.textBaseline = 'middle'; g.lineJoin = 'round'; if (o) { g.lineWidth = o; g.strokeStyle = '#08222a'; g.strokeText(s, x, y); } g.fillStyle = c; g.fillText(s, x, y); };
-    const bw = port ? W - 32 : Math.min(W * .34, 420), bx = port ? 16 : (W - bw) / 2, by = port ? F.y - 9 : down ? 16 : H - 46, f = this.hp / 100;
-    const foe = (this.song.color || PF.song(this.song.base)?.color || '#8d6ce6');
-    PF.rr(g, bx, by, bw, 18, 9); g.fillStyle = foe; g.fill(); g.save(); g.clip(); g.fillStyle = '#ff5a6e'; g.fillRect(bx + bw * (1 - f), by, bw * f, 18); g.restore(); g.lineWidth = 4; g.strokeStyle = '#08222a'; PF.rr(g, bx, by, bw, 18, 9); g.stroke();
-    PF.circ(g, bx + bw * (1 - f), by + 9, 13, '#ffd034', '#08222a', 4);
+    const T = (s, x, y, z, c, al = 'center', o = z * .2) => { g.font = `${z}px "Lilita One", sans-serif`; g.textAlign = al; g.textBaseline = 'middle'; g.lineJoin = 'round'; if (o) { g.lineWidth = o; g.strokeStyle = '#0d0b14'; g.strokeText(s, x, y); } g.fillStyle = c; g.fillText(s, x, y); };
+    const bw = port ? W - 32 : Math.min(W * .34, 420), bx = port ? 16 : (W - bw) / 2, by = port ? F.y - 9 : down ? 28 : H - 62, f = this.hp / 100;
+    const foe = (this.song.color || PF.song(this.song.base)?.color || '#e23b4e');
+    PF.rr(g, bx, by, bw, 18, 9); g.fillStyle = foe; g.fill(); g.save(); g.clip(); g.fillStyle = '#5be04a'; g.fillRect(bx + bw * (1 - f), by, bw * f, 18); g.restore(); g.lineWidth = 4; g.strokeStyle = '#0d0b14'; PF.rr(g, bx, by, bw, 18, 9); g.stroke();
+    const hx = bx + bw * (1 - f), z = (port ? 54 : 62) * (1 + .16 * Math.max(0, 1 - ((((this.beat || 0) % 1) + 1) % 1) * 2.6)); this.ic ||= [PF.head(this.fx.base.o.src), PF.head(this.fx.base.p.src, 'p')]; for (const [i, x] of [[0, hx - z * .92], [1, hx - z * .08]]) { const c = this.ic[i]; if (c?.width) g.drawImage(c, x, by + 6 - z / 2, z, z); else PF.circ(g, x + z / 2, by + 9, 15, i ? '#5be04a' : foe, '#0d0b14', 5); }
     if (this.pv) return;
     const a = this.seen ? (this.acc / this.seen * 100).toFixed(1) + '%' : '–';
-    T(`${this.bot ? 'Autoplay' : Math.round(this.score)}   ${a}   Miss ${this.miss}`, W / 2, by + 33, 15, '#fff');
+    T(`${this.bot ? 'Autoplay' : Math.round(this.score)}   ${a}   Miss ${this.miss}`, W / 2, by + 47, 16, '#fff');
     const cy = port ? F.y + F.h * (down ? .36 : .66) : H * .45;
     if (this.pop) { const q = (now - this.pop.at) / 520; if (q < 1) { g.globalAlpha = Math.min(1, 2 - q * 2); const z = lw * .42 * (1 + .25 * Math.max(0, 1 - q * 6)); T(this.pop.s, px, cy, z, this.pop.c); if (this.combo > 2) T(this.combo + '', px, cy + z * .95, z * .72, '#fff'); g.globalAlpha = this.ha; } }
     if (this.word) { const q = (now - this.word.at) / this.beatMs; if (q < 1) { g.globalAlpha = 1 - q * q; T(this.word.s, W / 2, port ? H * .22 : H * .42, Math.min(W * .17, 90) * (1.15 - q * .15), '#ffd034'); g.globalAlpha = this.ha; } }

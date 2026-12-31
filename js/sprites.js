@@ -117,7 +117,7 @@ const bytes = R => R.bytes || 0;
 PF.sprites = {
   POSES, recs: new Map(), live, parseSheet, frames,
   add(rec) { this.recs.set(rec.id, rec); },
-  name(id) { return this.recs.get(id)?.name || { sock: 'Odd Sock', washer: 'Big Rinse', dryer: 'Hot Lint', iron: 'Sir Press', speaker: 'Soap speaker' }[id] || 'Missing sprite'; },
+  name(id) { return this.recs.get(id)?.name || { ace: 'Ace', amp: 'Amp', nova: 'Nova', grim: 'Grim', speaker: 'Boombox' }[id] || 'Missing sprite'; },
   all() { return [...Object.keys(PF.characters).map(id => ({ id, name: this.name(id), builtin: true })), ...[...this.recs.values()].map(r => ({ id: r.id, name: r.name, kind: r.kind }))]; },
   poses(id) { const R = live.get(id); return R?.anims ? Object.keys(R.anims) : POSES; },
   used() { let n = 0; for (const R of live.values()) n += bytes(R); return n; },
@@ -154,7 +154,7 @@ PF.sprites = {
   },
   // Draw at the feet (0,0). p: {dir,k,bop,miss,side,anim,el,idle}
   draw(g, id, p, t) {
-    if (PF.characters[id]) { g.save(); if (id === 'sock') { const s = 1.12; g.scale(p.side === 'o' ? -s : s, s); if (p.side === 'o' && (p.dir === 0 || p.dir === 3)) p = { ...p, dir: 3 - p.dir }; } else if (p.side === 'p' && id !== 'speaker') { g.scale(-1, 1); if (p.dir === 0 || p.dir === 3) p = { ...p, dir: 3 - p.dir }; } if (p.anim) p = { ...p, dir: { left: 0, down: 1, up: 2, right: 3 }[p.anim] ?? -1, k: 1, miss: p.anim === 'miss' }; PF.characters[id](g, p, t); g.restore(); return; }
+    if (PF.characters[id]) { g.save(); if (p.side === 'p' && id !== 'speaker') { g.scale(-1, 1); if (p.dir === 0 || p.dir === 3) p = { ...p, dir: 3 - p.dir }; } if (p.anim) p = { ...p, dir: { left: 0, down: 1, up: 2, right: 3 }[p.anim] ?? -1, k: 1, miss: p.anim === 'miss' }; PF.characters[id](g, p, t); g.restore(); return; }
     const R = live.get(id), rec = R?.rec; if (!R || R.html !== undefined) return;
     const flip = p.side === 'o' ? R.faces === 'left' : p.side === 'p' ? R.faces === 'right' : false, S = ['left', 'down', 'up', 'right'];
     const want = p.anim || (p.miss ? 'miss' : p.dir < 0 ? 'idle' : S[flip && (p.dir === 0 || p.dir === 3) ? 3 - p.dir : p.dir]);

@@ -10,7 +10,8 @@ A touch-first rhythm game engine and mod maker. No build step, ads or server: se
 | `js/audio.js` | Synth, stems, clock, BPM finder, auto notes |
 | `js/fx.js` | Every event type and the keyframe evaluator |
 | `js/sprites.js` | GIF decoder, sprite sheets, memory budget |
-| `js/stage.js` | Stage, camera, built-in characters |
+| `js/stage.js` | Concert stage, camera, built-in singers |
+| `js/menu.js` | Title screen, song list, button sounds |
 | `js/play.js` | Judging, holds, health, note field |
 | `js/editor.js`, `js/maker.js` | Song page with Notes, Stage and Events screens; character maker |
 

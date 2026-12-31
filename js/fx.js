@@ -24,25 +24,25 @@ const EV = {
   spin: { g: 'Notes', n: 'Spin arrows', h: 'Arrows do full turns', f: [R('n', 'Turns', -4, 4, 1, 1), D(1), E('out')] },
   wave: { g: 'Notes', n: 'Wavy notes', h: 'Notes sway as they travel', f: [R('v', 'Amount', 0, 1.5, .1, .5), D(1), E()] },
   move: { g: 'Sprites', n: 'Move sprite', h: 'Slide, resize, turn or fade', f: [ON(), R('x', 'Left / right', -500, 1500, 5, 500), R('y', 'Up / down', -500, 1000, 5, 532), R('s', 'Size', .1, 4, .05, 1, '×'), R('r', 'Turn', -360, 360, 5, 0, '°'), R('a', 'Visible', 0, 1, .05, 1), D(1), E()] },
-  swap: { g: 'Sprites', n: 'Change sprite', h: 'Swap in another character or picture', f: [ON(), { id: 'to', label: 'Change to', type: 'sprite', def: 'washer' }] },
+  swap: { g: 'Sprites', n: 'Change sprite', h: 'Swap in another character or picture', f: [ON(), { id: 'to', label: 'Change to', type: 'sprite', def: 'amp' }] },
   pose: { g: 'Sprites', n: 'Play pose', h: 'Hold one animation', f: [ON(), { id: 'p', label: 'Pose', type: 'pose', def: 'up' }, S('d', 'Lasts', [[.5, '½ beat'], [1, '1 beat'], [2, '2 beats'], [4, '1 bar'], [8, '2 bars'], [9999, 'Until the next pose']], 2)] },
   show: { g: 'Sprites', n: 'Show or hide', h: 'Appear or vanish at once', f: [ON(), S('v', 'Make it', [[0, 'Hidden'], [1, 'Visible']])] },
   jump: { g: 'Sprites', n: 'Hop', h: 'Jump up and land', f: [ON(), R('h', 'Height', 10, 400, 10, 90), D(1)] },
   rattle: { g: 'Sprites', n: 'Rattle sprite', h: 'Shake just one sprite', f: [ON(), R('amt', 'Strength', 1, 40, 1, 10), D(1)] },
   twirl: { g: 'Sprites', n: 'Twirl', h: 'Spin a sprite around', f: [ON(), R('n', 'Turns', -5, 5, 1, 1), D(1), E('out')] },
-  bg: { g: 'World', n: 'Change background', h: 'Laundromat, a colour or your picture', f: [{ id: 'to', label: 'Background', type: 'bg', def: '#000000' }] },
+  bg: { g: 'World', n: 'Change background', h: 'The concert, a colour or your picture', f: [{ id: 'to', label: 'Background', type: 'bg', def: '#000000' }] },
   heal: { g: 'World', n: 'Change health', h: 'Give or take health', f: [R('v', 'Amount', -50, 50, 5, -10, '%')] },
   sfx: { g: 'World', n: 'Sound', h: 'Play a short sound', f: [S('v', 'Sound', [['ding', 'Ding'], ['thud', 'Thud'], ['buzz', 'Buzz'], ['rise', 'Rise']])] },
 };
 const ease = (k, x) => { switch (k) { case 'linear': return x; case 'in': return x * x; case 'out': return 1 - (1 - x) ** 3; case 'back': return 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2; case 'bounce': { const n = 7.5625, d = 2.75; return x < 1 / d ? n * x * x : x < 2 / d ? n * (x -= 1.5 / d) * x + .75 : x < 2.5 / d ? n * (x -= 2.25 / d) * x + .9375 : n * (x -= 2.625 / d) * x + .984375; } default: return x * x * (3 - 2 * x); } };
 const mix = (a, b, q) => a + (b - a) * q, TWEEN = new Set(['focus', 'cam', 'fade', 'tint', 'bars', 'vig', 'hud', 'speed', 'lanes', 'laneFade', 'wave', 'move']);
 const chan = e => e.k === 'focus' ? 'cam' : e.k + (e.on || '') + (EV[e.k].f[0].id === 'side' ? e.side : '');
-const BASE = { spk: { src: 'speaker', x: 500, y: 498, s: 1 }, o: { src: 'washer', x: 262, y: 532, s: 1 }, p: { src: 'sock', x: 772, y: 532, s: 1 } };
+const BASE = { spk: { src: 'speaker', x: 500, y: 498, s: 1 }, o: { src: 'amp', x: 262, y: 532, s: 1 }, p: { src: 'ace', x: 772, y: 532, s: 1 } };
 
 PF.fx = {
   EV, ease,
   make(k, t, extra) { const e = { t, k }; for (const f of EV[k].f) e[f.id] = f.def; return Object.assign(e, extra); },
-  who(song) { const b = PF.song(song.base); return { o: (!song.custom && PF.set.foe) || song.foe || b?.foe || 'washer', p: song.me || PF.set.me || 'sock' }; },
+  who(song) { const b = PF.song(song.base); return { o: (!song.custom && PF.set.foe) || song.foe || b?.foe || 'amp', p: song.me || PF.set.me || 'ace' }; },
   // Starting look of everything on stage
   base(song) {
     const w = this.who(song), out = {}, pl = song.place || {}, d = { r: 0, a: 1, v: 1, layer: 'mid', sf: 1, bop: 0 };

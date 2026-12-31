@@ -3,8 +3,8 @@
 const $ = id => document.getElementById(id), el = PF.el, POSES = PF.sprites.POSES, cap = s => s[0].toUpperCase() + s.slice(1);
 const EXAMPLE = `<style>
   body{display:grid;place-items:end center}
-  .bun{width:190px;height:230px;border-radius:95px 95px 40px 40px;background:#ffb3c7;border:8px solid #12303a;position:relative;transition:transform .08s}
-  .bun:before,.bun:after{content:"";position:absolute;top:70px;width:26px;height:36px;border-radius:50%;background:#12303a}
+  .bun{width:190px;height:230px;border-radius:95px 95px 40px 40px;background:#ffb3c7;border:8px solid #14101f;position:relative;transition:transform .08s}
+  .bun:before,.bun:after{content:"";position:absolute;top:70px;width:26px;height:36px;border-radius:50%;background:#14101f}
   .bun:before{left:44px}.bun:after{right:44px}
   .mouth{position:absolute;left:67px;top:122px;width:40px;height:10px;border-radius:0 0 40px 40px;background:#7d1530;transition:height .08s}
   [data-pose=left] .bun{transform:translateX(-34px) rotate(-10deg)}
@@ -57,8 +57,8 @@ const M = PF.maker = {
       f => f.id === 'fps' ? r.fps || R?.sheet?.fps || 24 : f.id === 'faces' ? r.faces || R?.faces || 'left' : r[f.id] ?? (f.id === 'size' ? 1 : 0), (f, v) => { r[f.id] = v; ['cut', 'fps', 'faces'].includes(f.id) ? (f.id === 'faces' ? (R && (R.faces = v), this.tweak()) : this.make(250)) : this.tweak(); });
   },
   draw(g, w, h) {
-    const r = this.rec, k = Math.min(w / 520, h / 400), ox = w / 2, oy = h * .92, now = performance.now(); g.fillStyle = '#0e4a57'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(255,255,255,.1)'; g.lineWidth = 1; g.beginPath(); for (let x = ox % 28; x < w; x += 28) { g.moveTo(x, 0); g.lineTo(x, h); } for (let y = oy % 28; y < h; y += 28) { g.moveTo(0, y); g.lineTo(w, y); } g.stroke(); g.strokeStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.moveTo(ox, 0); g.lineTo(ox, h); g.moveTo(0, oy); g.lineTo(w, oy); g.stroke();
-    if (!this.has() || !PF.sprites.live.has(r.id)) { g.fillStyle = '#fff'; g.font = '22px "Titan One", sans-serif'; g.textAlign = 'center'; g.fillText('Add an idle picture to begin', ox, h / 2); return; }
+    const r = this.rec, k = Math.min(w / 520, h / 400), ox = w / 2, oy = h * .92, now = performance.now(); g.fillStyle = '#23263a'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(255,255,255,.1)'; g.lineWidth = 1; g.beginPath(); for (let x = ox % 28; x < w; x += 28) { g.moveTo(x, 0); g.lineTo(x, h); } for (let y = oy % 28; y < h; y += 28) { g.moveTo(0, y); g.lineTo(w, y); } g.stroke(); g.strokeStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.moveTo(ox, 0); g.lineTo(ox, h); g.moveTo(0, oy); g.lineTo(w, oy); g.stroke();
+    if (!this.has() || !PF.sprites.live.has(r.id)) { g.fillStyle = '#fff'; g.font = '22px "Lilita One", sans-serif'; g.textAlign = 'center'; g.fillText('Add an idle picture to begin', ox, h / 2); return; }
     PF.stage.view = { w, h, s: k, r: 0, cx: 500, cy: 0, m: [k, 0, 0, k, ox, oy] }; PF.stage.veil = 1; const o = { v: 1, a: 1, x: 0, y: 0, s: 1, sf: 1, src: r.id }, beat = now / 500, bop = Math.max(0, 1 - beat % 1 * 2.6); g.save(); g.translate(ox, oy); g.scale(k, k);
     if (this.pose !== 'idle' && r.kind !== 'html') { PF.stage.item(g, 'ghost', { ...o, a: .22 }, beat, 0); } PF.stage.item(g, 'm', { ...o, anim: this.pose === 'idle' ? null : this.pose, animAt: (now - (this.at || 0)) % 1200 }, beat, bop); g.restore();
   },
@@ -79,9 +79,9 @@ on('mkBack', () => M.leave());
 // ---- thumbnails and the picture picker used everywhere a sprite is chosen ----
 PF.bgName = (v, bg) => (bg && PF.BGS.find(b => b[0] === v)?.[1]) || (bg && v[0] === '#' ? 'Colour' : PF.sprites.name(v));
 PF.thumbEl = (id, bg) => {
-  if (bg && (!id || id[0] === '#')) { const d = el('div', { className: 'ph' }); d.style.background = id || 'linear-gradient(#17808a 60%,#ef6f74 60%)'; return d; }
+  if (bg && (!id || id[0] === '#')) { const d = el('div', { className: 'ph' }); d.style.background = id || 'linear-gradient(#4a2f8f 62%,#8a4d3b 62%)'; return d; }
   const r = PF.sprites.recs.get(id); if (r?.thumb?.startsWith('data:image/')) return el('img', { src: r.thumb, alt: '' }); if (r || !PF.characters[id]) return el('div', { className: 'ph', textContent: r ? 'HTML' : '?' });
-  const c = el('canvas', { width: 144, height: 144 }), g = c.getContext('2d'), k = id === 'speaker' ? .85 : .42; g.translate(id === 'speaker' ? 72 : 76, 134); g.scale(k, k); PF.sprites.draw(g, id, { side: id === 'sock' ? 'p' : 'o', dir: -1, k: 0, bop: 0 }, 0); return c;
+  const c = el('canvas', { width: 144, height: 144 }), g = c.getContext('2d'), k = id === 'speaker' ? .62 : .46; g.translate(id === 'speaker' ? 72 : 68, 138); g.scale(k, k); PF.sprites.draw(g, id, { side: 'o', dir: -1, k: 0, bop: 0 }, 0); return c;
 };
 let ask = null;
 PF.pick = o => {
@@ -98,7 +98,7 @@ let who = 'me';
 PF.charsUI = () => {
   for (const b of $('chWho').children) b.setAttribute('aria-pressed', b.dataset.w === who);
   $('chNote').textContent = who === 'me' ? 'Who you play as. A song with its own character keeps it.' : 'Who you face in the built-in songs.';
-  const cards = PF.sprites.all().filter(s => s.id !== 'speaker').map(s => { const on = who === 'me' ? (PF.set.me || 'sock') === s.id : PF.set.foe === s.id, b = el('button', { className: 'card', ariaPressed: String(on), onclick: () => { PF.set[who] = s.id; PF.save(); PF.charsUI(); } });
+  const cards = PF.sprites.all().filter(s => s.id !== 'speaker').map(s => { const on = who === 'me' ? (PF.set.me || 'ace') === s.id : PF.set.foe === s.id, b = el('button', { className: 'card', ariaPressed: String(on), onclick: () => { PF.set[who] = s.id; PF.save(); PF.charsUI(); } });
     b.append(PF.thumbEl(s.id));
     b.append(el('span', { textContent: s.name })); const d = el('div', { className: 'cw' }, b); if (!s.builtin) d.append(el('button', { textContent: 'Edit', onclick: () => { M.open(s.id); PF.show('maker'); } })); return d; });
   if (who === 'foe') cards.unshift(el('div', { className: 'cw' }, el('button', { className: 'card', ariaPressed: String(!PF.set.foe), onclick: () => { PF.set.foe = ''; PF.save(); PF.charsUI(); } }, el('div', { className: 'ph', textContent: 'Auto' }), el('span', { textContent: "Song's own" })))); $('chGrid').replaceChildren(...cards);
@@ -120,7 +120,7 @@ PF.pack = {
     const map = {}; for (const [k, f] of Object.entries(j.files || {})) { const r = atob(f.b), u = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) u[i] = r.charCodeAt(i); map[k] = PF.uid('f'); await PF.files.put(map[k], u.buffer, String(f.type || '')); }
     const cm = {}; for (const c of j.chars || []) { cm[c.id] = PF.uid('k'); await PF.sprites.save({ ...c, id: cm[c.id], files: Object.fromEntries(Object.entries(c.files || {}).map(([k, v]) => [k, map[v]])) }); }
     const m = v => cm[v] || v; const s = { ...S, id: PF.uid('c'), custom: true, inst: map[S.inst], voices: map[S.voices], foe: m(S.foe), me: m(S.me), bg: m(S.bg), events: (S.events || []).filter(e => PF.fx.EV[e.k]).map(e => e.to ? { ...e, to: m(e.to) } : e), objs: (S.objs || []).map(o => ({ ...o, src: m(o.src) })) };
-    for (const k in s.place) if (s.place[k].src) s.place[k].src = m(s.place[k].src); PF.addSong(s); await PF.db.put('songs', s); return s;
+    for (const k in s.place) if (s.place[k].src) s.place[k].src = m(s.place[k].src); PF.fix(s); PF.addSong(s); await PF.db.put('songs', s); return s;
   },
 };
 }

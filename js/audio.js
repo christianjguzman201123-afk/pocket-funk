@@ -71,6 +71,8 @@ function mono(b) { if (!b || b.numberOfChannels < 2) return b; const o = ctx().c
 
 let cache = null; // decoded music for one song at a time
 const bands = new Map();
+const MENU = { bpm: 126, root: 52, intro: 0, prog: [0, 5, 3, 4], kick: 'x...x...x...x.x.', snare: '....x.......x...', hat: '..x...x...x...xx', bass: '0.00..0.0..4.0..', stab: '...x..x....x..x.', arp: '0.4.7.4.2.4.7.9.'.replace(/9/g, '7'), parts: [['b', ...Array(9).fill('')]] };
+let mb = null, mn = null, mg = null, want = false, mt = 0;
 let src = [], startAt = 0, from0 = 0, rate = 1, off = null, pg, nb;
 PF.audio = {
   ctx,
@@ -117,6 +119,13 @@ PF.audio = {
   bad() { nb ||= noise(ctx()); hiss(ctx(), out, nb, ctx().currentTime, .12, .25, 'lowpass', 700); },
   lose() { tone(ctx(), out, 'sawtooth', 300, ctx().currentTime, 1.1, .3, 45); },
   sfx(v) { const t = ctx().currentTime; if (v === 'ding') { tone(ctx(), out, 'sine', 1568, t, .7, .35); tone(ctx(), out, 'sine', 2093, t + .08, .7, .25); } else if (v === 'thud') tone(ctx(), out, 'sine', 140, t, .35, .9, 35); else if (v === 'buzz') tone(ctx(), out, 'square', 110, t, .4, .25); else tone(ctx(), out, 'sawtooth', 160, t, .7, .2, 1300); },
+  // Menu music loops while you are in the menus and fades when a song or the editor opens.
+  async menu(v) {
+    want = v && PF.set.music; if (!want) { if (mn) { const n = mn; mg.gain.setTargetAtTime(0, ctx().currentTime, .06); setTimeout(() => { try { n.stop(); } catch {} }, 400); mn = null; } return; }
+    if (mn || ctx().state === 'closed') return; const b = await (mb ||= band(MENU)); if (!want || mn) return; const c = ctx(), bar = 240 / MENU.bpm; mn = c.createBufferSource(); mg = c.createGain(); mn.buffer = b; mn.loop = true; mn.loopStart = bar; mn.loopEnd = bar * 9; mg.gain.value = .5; mn.connect(mg).connect(out); mt = c.currentTime + .03; mn.start(mt);
+  },
+  menuBeat(now) { return mn ? Math.max(0, (ctx().currentTime - mt - (ctx().outputLatency || 0)) * MENU.bpm / 60) : now / 60000 * MENU.bpm; },
+  ui(k) { if (!PF.set.clicks || !ac || ac.state !== 'running') return; const t = ac.currentTime, T = (ty, f, d, l, v, f2) => tone(ac, out, ty, f, t + d, l, v, f2); if (k === 'move') T('square', 740, 0, .05, .07, 980); else if (k === 'ok') { T('square', 660, 0, .08, .08); T('square', 990, .07, .16, .09); } else if (k === 'back') T('square', 520, 0, .1, .07, 300); else if (k === 'del') T('sawtooth', 260, 0, .16, .1, 90); else T('triangle', 900, 0, .04, .16, 600); },
   click(when) { tone(ctx(), out, 'square', 1000, when, .05, .3); },
 };
 
