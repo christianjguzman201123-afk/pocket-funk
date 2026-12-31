@@ -48,6 +48,8 @@ PF.files = {
   async put(id, b, type = '') { this.mem.delete(id); if (await PF.db.put('files', { id, b, type })) return true; this.mem.set(id, { b, type }); return false; },
   del(id) { this.mem.delete(id); return PF.db.del('files', id); },
 };
+PF.LANES = [...PF.lanes];
+PF.paint = () => { PF.lanes = PF.LANES.map((c, i) => PF.set.arrows?.[i] || c); PF.lanes.forEach((c, i) => document.documentElement.style.setProperty('--l' + i, c)); }; PF.paint();
 PF.uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 PF.clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 

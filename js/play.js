@@ -7,7 +7,7 @@ const SHAPE = [[.84, 0], [.06, -.8], [-.26, -.5], [.02, -.21], [-.8, -.21], [-.8
 const shade = (hex, k) => '#' + [1, 3, 5].map(i => Math.round(PF.clamp(parseInt(hex.slice(i, i + 2), 16) * k + (k > 1 ? 40 * (k - 1) : 0), 0, 255)).toString(16).padStart(2, '0')).join('');
 // kind: n = note, r = resting target, g = lit target
 function sprite(l, kind, size, dpr) {
-  const n = Math.max(8, Math.ceil(size * dpr)), key = l + kind + n; let c = art.get(key); if (c) return c;
+  const n = Math.max(8, Math.ceil(size * dpr)), key = l + kind + n + PF.lanes[l]; let c = art.get(key); if (c) return c;
   if (art.size > 90) art.clear(); c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), r = n / 2 * .92, col = PF.lanes[l]; g.translate(n / 2, n / 2); g.lineJoin = 'round';
   const path = k => { g.beginPath(); SHAPE.forEach(([x, y], i) => { const a = ROT[l], X = (x * Math.cos(a) - y * Math.sin(a)) * r * k, Y = (x * Math.sin(a) + y * Math.cos(a)) * r * k; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); }, line = (w, s) => { g.lineWidth = r * w; g.strokeStyle = s; g.stroke(); };
   path(.86); line(.34, '#0d0b14');
@@ -144,8 +144,8 @@ class Play {
     const T = (s, x, y, z, c, al = 'center', o = z * .2) => { g.font = `${z}px "Lilita One", sans-serif`; g.textAlign = al; g.textBaseline = 'middle'; g.lineJoin = 'round'; if (o) { g.lineWidth = o; g.strokeStyle = '#0d0b14'; g.strokeText(s, x, y); } g.fillStyle = c; g.fillText(s, x, y); };
     const bw = port ? W - 32 : Math.min(W * .34, 420), bx = port ? 16 : (W - bw) / 2, by = port ? F.y - 9 : down ? 28 : H - 62, f = this.hp / 100;
     const foe = (this.song.color || PF.song(this.song.base)?.color || '#e23b4e');
-    PF.rr(g, bx, by, bw, 18, 9); g.fillStyle = foe; g.fill(); g.save(); g.clip(); g.fillStyle = '#5be04a'; g.fillRect(bx + bw * (1 - f), by, bw * f, 18); g.restore(); g.lineWidth = 4; g.strokeStyle = '#0d0b14'; PF.rr(g, bx, by, bw, 18, 9); g.stroke();
-    const hx = bx + bw * (1 - f), z = (port ? 54 : 62) * (1 + .16 * Math.max(0, 1 - ((((this.beat || 0) % 1) + 1) % 1) * 2.6)); this.ic ||= [PF.head(this.fx.base.o.src), PF.head(this.fx.base.p.src, 'p')]; for (const [i, x] of [[0, hx - z * .92], [1, hx - z * .08]]) { const c = this.ic[i]; if (c?.width) g.drawImage(c, x, by + 6 - z / 2, z, z); else PF.circ(g, x + z / 2, by + 9, 15, i ? '#5be04a' : foe, '#0d0b14', 5); }
+    PF.rr(g, bx, by, bw, 18, 9); g.fillStyle = foe; g.fill(); g.save(); g.clip(); g.fillStyle = this.song.mine || '#5be04a'; g.fillRect(bx + bw * (1 - f), by, bw * f, 18); g.restore(); g.lineWidth = 4; g.strokeStyle = '#0d0b14'; PF.rr(g, bx, by, bw, 18, 9); g.stroke();
+    const hx = bx + bw * (1 - f), z = (port ? 54 : 62) * (1 + .16 * Math.max(0, 1 - ((((this.beat || 0) % 1) + 1) % 1) * 2.6)); this.ic ||= [PF.head(this.fx.base.o.src), PF.head(this.fx.base.p.src, 'p')]; for (const [i, x] of [[0, hx - z * .92], [1, hx - z * .08]]) { const c = this.ic[i]; if (c?.width) g.drawImage(c, x, by + 6 - z / 2, z, z); else PF.circ(g, x + z / 2, by + 9, 15, i ? this.song.mine || '#5be04a' : foe, '#0d0b14', 5); }
     if (this.pv) return;
     const a = this.seen ? (this.acc / this.seen * 100).toFixed(1) + '%' : '–';
     T(`${this.bot ? 'Autoplay' : Math.round(this.score)}   ${a}   Miss ${this.miss}`, W / 2, by + 47, 16, '#fff');

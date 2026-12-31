@@ -61,7 +61,7 @@ PF.chart = {
       out.title = String(j.title || out.title); out.bpm = num(j.bpm, 120); out.speed = num(j.speed, 1.6); out.base = j.base;
       for (const n of j.notes || []) add(n[0], n[1], n[2]);
       for (const k of ['events', 'objs']) if (Array.isArray(j[k])) out[k] = j[k].filter(x => x && typeof x === 'object');
-      out.events = out.events.filter(e => Number.isFinite(e.t) && PF.fx.EV[e.k]); if (j.place) out.place = j.place; out.start = +j.start || 0;
+      out.events = out.events.filter(e => Number.isFinite(e.t) && PF.fx.EV[e.k]); if (j.place) out.place = j.place; for (const k of ['bgc', 'color', 'mine']) if (/^#[0-9a-f]{6}$/i.test(j[k])) out[k] = j[k]; if (j.bg === '' || /^#[0-9a-f]{6}$/i.test(j.bg)) out.bg = j.bg; out.start = +j.start || 0;
     } else if (j.scrollSpeed && j.notes && !Array.isArray(j.notes)) {
       const k = j.notes[diff] ? diff : Object.keys(j.notes)[0];
       out.speed = num(j.scrollSpeed[k] ?? j.scrollSpeed.default, 1.6);
@@ -96,7 +96,7 @@ PF.chart = {
     return out;
   },
   export(s) {
-    return JSON.stringify({ format: 'pocket-funk', title: s.title, base: s.base, bpm: s.bpm, speed: s.speed, start: s.start || 0, events: s.events || [], objs: s.objs, place: s.place,
+    return JSON.stringify({ format: 'pocket-funk', title: s.title, base: s.base, bpm: s.bpm, speed: s.speed, start: s.start || 0, events: s.events || [], objs: s.objs, place: s.place, bg: s.bg, bgc: s.bgc, color: s.color, mine: s.mine,
       notes: this.build(s, PF.set.diff).notes.map(n => [Math.round(n.t), n.l, Math.round(n.d)]) });
   },
 };

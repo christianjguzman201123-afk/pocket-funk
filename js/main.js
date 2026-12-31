@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id), cv = $('cv'), g = cv.getContext('2d
 let W = 0, H = 0, dpr = 1, game = null, screen = '', prev = 0, last = null, token = 0;
 function size() { dpr = Math.min(PF.cap || 2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; for (const c of [cv, sc]) { c.width = W * dpr; c.height = H * dpr; } if (PF.editor) PF.editor.over = null; }
 addEventListener('resize', size);
-// Screens change at once; a slanted wipe in the new room's colour covers the cut.
+// Screens change at once; a slanted wipe in the new room's color covers the cut.
 const ROOM = { title: '#6a35e0', home: '#2f9bff', import: '#1f5f96', chars: '#97345f', settings: '#3a4370', editor: '#3b4694', maker: '#97345f', load: '#14101f', play: '#14101f' }, MENU = ['title', 'home', 'import', 'chars', 'settings'];
 PF.wipe = c => { const w = $('wipe'); if (calm.matches) return; w.style.setProperty('--w', c); w.className = ''; void w.offsetWidth; w.className = 'go'; };
 function show(s) { const was = screen; if (s !== was && ROOM[s] && was !== 'pause') PF.wipe(ROOM[s]); screen = s; if (PF.menu.on) { const m = MENU.includes(s); if (m !== MENU.includes(was) || !m) PF.audio.menu(m); } for (const e of document.querySelectorAll('.scr')) e.hidden = e.id !== s; $('pauseBtn').hidden = s !== 'play'; document.body.dataset.s = s; if (s === 'title' || s === 'home') PF.stage.reset(); if (s === 'home') PF.menu.open(); if (s === 'title') PF.sprites.need([PF.set.me || 'ace'].filter(i => PF.sprites.recs.has(i))); if (s === 'chars') PF.charsUI(); }
@@ -61,6 +61,8 @@ $('opts').innerHTML = OPT.map(([k, l]) => `<label class="sw"><span>${l}</span><i
 for (const [k] of OPT) { const i = $('set-' + k); i.checked = PF.set[k]; i.onchange = () => { PF.set[k] = i.checked; PF.save(); if (k === 'music') PF.audio.menu(i.checked); }; }
 function ranges() { PF.form($('setR'), [{ id: 'speed', label: 'Scroll speed', type: 'range', min: .5, max: 2, step: .05, unit: '×' }, { id: 'offset', label: 'Audio offset', type: 'range', min: -200, max: 400, step: 5, unit: ' ms' }], f => PF.set[f.id], (f, v) => { PF.set[f.id] = v; PF.save(); }); }
 ranges();
+function colors() { PF.form($('setC'), ['Left', 'Down', 'Up', 'Right'].map((label, id) => ({ id, label, type: 'color' })), f => PF.lanes[f.id], (f, v) => { (PF.set.arrows ||= [...PF.lanes])[f.id] = v; PF.paint(); PF.save(); }); }
+colors(); on('setCr', () => { PF.set.arrows = null; PF.paint(); PF.save(); colors(); });
 // Tap along to twelve clicks; the median error becomes the audio offset.
 let cal = null;
 on('cal', async e => {
@@ -80,7 +82,7 @@ $('imForm').addEventListener('submit', async e => {
     if (f('imPack')) { const s = await PF.pack.load(await f('imPack').text()); PF.set.song = s.id; PF.save(); e.target.reset(); PF.menu.mode = 'make'; show('home'); return toast(`${s.title} is back`); }
     const text = f('imChart') ? await f('imChart').text() : $('imText').value.trim(), c = text ? PF.chart.parse(text, PF.set.diff) : null;
     if (!f('imInst') && !c) return err('Choose a music file first.');
-    await PF.audio.unlock(); const s = { id: PF.uid('c'), custom: true, title: $('imName').value.trim() || c?.title || 'My song', bpm: c?.bpm || 120, start: c?.start || 0, tempo: c?.tempo, speed: c?.speed || 1.6, notes: c?.notes || [], events: c?.events || [], objs: c?.objs || [], place: c?.place || {}, foe: 'amp', file: f('imInst')?.name.slice(0, 60) };
+    await PF.audio.unlock(); const s = { id: PF.uid('c'), custom: true, title: $('imName').value.trim() || c?.title || 'My song', bpm: c?.bpm || 120, start: c?.start || 0, tempo: c?.tempo, speed: c?.speed || 1.6, notes: c?.notes || [], events: c?.events || [], objs: c?.objs || [], place: c?.place || {}, foe: 'amp', bg: c?.bg, bgc: c?.bgc, color: c?.color, mine: c?.mine, file: f('imInst')?.name.slice(0, 60) };
     if (f('imInst')) for (const [i, k, n] of [['imInst', 'inst', 'music'], ['imVox', 'voices', 'vocals']]) { const x = f(i); if (!x) continue; const b = await x.arrayBuffer(); let a; try { a = await PF.audio.decode(b); } catch { return err(`This browser can't play the ${n} file. Try an MP3 version.`); }
       if (k === 'inst' && !c?.bpm) { await new Promise(r => setTimeout(r, 30)); Object.assign(s, PF.listen.tempo(PF.listen.env(a))); } s[k] = PF.uid('f'); await PF.files.put(s[k], b, x.type); }
     else s.base = PF.song(c.base)?.parts ? c.base : PF.songs[0].id;

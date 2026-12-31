@@ -147,12 +147,14 @@ PF.stage = {
     const bz = st.bop.every && beat >= 0 ? .03 * st.bop.amt * Math.exp(-(beat - Math.floor(beat / st.bop.every) * st.bop.every) * 3) : 0, s0 = Math.max(Math.min(w / 780, h / 480), w / 1480), c = st.cam, s = Math.max(.05, s0 * c.z * (1 + bz + st.pulse)), hw = w / 2 / s, hh = h / 2 / s, q = !calm.matches && PF.set.flash ? st.shake * 7 : 0;
     const cx = (hw < 800 ? PF.clamp(500 + c.x, -300 + hw, 1300 - hw) : 500) + Math.sin(now * .071) * q, cy = PF.clamp(530 - .4 * h / s0 + c.y, Math.min(-420 + hh, 230), Math.max(880 - hh, 230)) + Math.cos(now * .083) * q, r = c.r * Math.PI / 180, C = Math.cos(r) * s, Z = Math.sin(r) * s;
     this.view = { w, h, s, r, cx, cy, m: [C, Z, -Z, C, w / 2 - C * cx + Z * cy, h / 2 - Z * cx - C * cy] }; this.veil = 1 - st.fade.a;
-    g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.fillStyle = '#0d0b14'; g.fillRect(0, 0, w, h);
+    g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.fillStyle = st.bgc || '#0d0b14'; g.fillRect(0, 0, w, h);
     g.save(); this.world(g); g.imageSmoothingQuality = 'high';
-    const B = st.bg, P = B && PF.sprites.live.get(B);
+    const B = st.bg, P = B && PF.sprites.live.get(B), b = st.objs.bg, sh = b.rattle && !calm.matches ? b.rattle : 0;
+    if (b.v && b.a > .004) { g.save(); g.globalAlpha = Math.min(1, b.a); g.translate(500 + b.x + (1 - b.sf) * (cx - 500) + Math.sin(now * .09) * sh, 210 + b.y - (b.jump || 0)); g.rotate(((b.r || 0) + (b.twirl || 0)) * Math.PI / 180); const z = b.s * (b.bop ? 1 + bop * .02 : 1); g.scale(b.flip ? -z : z, z); g.translate(-500, -210);
     if (!B) g.drawImage(back, -300, -420, 1600, 1300);
     else if (B[0] === '#') { g.fillStyle = B; g.fillRect(-900, -900, 2800, 2400); }
-    else if (P?.anims) { const A = P.anims.idle || Object.values(P.anims)[0]; if (A) { let e = now % A.total, i = 0; while (i < A.f.length - 1 && e >= A.f[i].d) e -= A.f[i++].d; const f = A.f[i], k = Math.max(1400 / f.fw, 940 / f.fh); g.drawImage(f.i, f.x, f.y, f.sw ?? f.w, f.sh ?? f.h, 500 - f.fw * k / 2 + f.ox * k, 210 - f.fh * k / 2 + f.oy * k, f.w * k, f.h * k); } }
+    else if (P?.anims) { const A = P.anims.idle || Object.values(P.anims)[0]; if (A) { let e = now % A.total, i = 0; while (i < A.f.length - 1 && e >= A.f[i].d) e -= A.f[i++].d; const f = A.f[i], X = 1400 / f.fw, Y = 940 / f.fh, k = b.fit === 'whole' ? Math.min(X, Y) : Math.max(X, Y), kx = b.fit === 'stretch' ? X : k, ky = b.fit === 'stretch' ? Y : k; g.drawImage(f.i, f.x, f.y, f.sw ?? f.w, f.sh ?? f.h, 500 - f.fw * kx / 2 + f.ox * kx, 210 - f.fh * ky / 2 + f.oy * ky, f.w * kx, f.h * ky); } }
+    g.restore(); }
     this.layerItems(g, 'back', st, beat, bop); this.layerItems(g, 'mid', st, beat, bop); this.layerItems(g, 'front', st, beat, bop); g.restore();
     const wash = (c, a) => { if (a > .003) { g.globalAlpha = Math.min(1, a); g.fillStyle = c; g.fillRect(0, 0, w, h); g.globalAlpha = 1; } };
     wash(st.tint.c, st.tint.a); if (st.vig > .003) { const v = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .25, w / 2, h / 2, Math.hypot(w, h) * .55); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${st.vig})`); g.fillStyle = v; g.fillRect(0, 0, w, h); }

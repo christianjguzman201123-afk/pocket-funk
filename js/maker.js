@@ -77,7 +77,7 @@ on('mkDel', async () => { if (!M.arm) { M.arm = 1; $('mkDel').textContent = 'Tap
 on('mkBack', () => M.leave());
 
 // ---- thumbnails and the picture picker used everywhere a sprite is chosen ----
-PF.bgName = (v, bg) => (bg && PF.BGS.find(b => b[0] === v)?.[1]) || (bg && v[0] === '#' ? 'Colour' : PF.sprites.name(v));
+PF.bgName = (v, bg) => (bg && PF.BGS.find(b => b[0] === v)?.[1]) || (bg && v[0] === '#' ? 'Color' : PF.sprites.name(v));
 PF.thumbEl = (id, bg) => {
   if (bg && (!id || id[0] === '#')) { const d = el('div', { className: 'ph' }); d.style.background = id || 'linear-gradient(#4a2f8f 62%,#8a4d3b 62%)'; return d; }
   const r = PF.sprites.recs.get(id); if (r?.thumb?.startsWith('data:image/')) return el('img', { src: r.thumb, alt: '' }); if (r || !PF.characters[id]) return el('div', { className: 'ph', textContent: r ? 'HTML' : '?' });
@@ -87,7 +87,8 @@ let ask = null;
 PF.pick = o => {
   ask = o; $('pkTitle').textContent = o.title; $('pkMake').hidden = !!o.bg; const done = v => { $('picker').hidden = true; o.done(v); };
   const card = (v, bg) => el('button', { className: 'card', onclick: () => done(v) }, PF.thumbEl(v, bg), el('span', { textContent: PF.bgName(v, bg) })), mine = [...PF.sprites.recs.keys()].reverse();
-  $('pkGrid').replaceChildren(...(o.bg ? PF.BGS.map(b => card(b[0], true)) : []), ...mine.map(k => card(k)), ...(o.bg ? [] : Object.keys(PF.characters).map(k => card(k)))); $('picker').hidden = false; $('picker').scrollTop = 0;
+  const ci = el('input', { type: 'color', value: '#3366ff' }), any = el('label', { className: 'pick card' }, el('div', { className: 'ph rain' }), el('span', { textContent: 'Any color' }), ci); ci.onchange = () => done(ci.value);
+  $('pkGrid').replaceChildren(...(o.bg ? [any, ...PF.BGS.map(b => card(b[0], true))] : []), ...mine.map(k => card(k)), ...(o.bg ? [] : Object.keys(PF.characters).map(k => card(k)))); $('picker').hidden = false; $('picker').scrollTop = 0;
 };
 on('pkClose', () => { $('picker').hidden = true; });
 on('pkPhoto', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const id = await M.fromPicture(f, !!ask.bg); if (id) { $('picker').hidden = true; ask.done(id); } }, 'change');
